@@ -1,0 +1,294 @@
+{% comment %}
+  This section is used in the product template to render product page with
+  media, content, and add-to-cart form.
+
+  https://shopify.dev/docs/storefronts/themes/architecture/templates/product
+{% endcomment %}
+
+<section class="product">
+  <div class="product__container container container--small">
+    <div class="product__main-content">
+      {% assign current_variant = product.selected_or_first_available_variant %}
+
+      <div class="product__images">
+        {% for media in product.media %}
+          {% if media.media_type == 'image' %}
+            <img
+              class="product__image"
+              src="{{media | image_url: width: 800}}"
+              width="{{ media.width }}"
+              height="{{ media.height }}"
+              alt="{{ media.alt | escape }}"
+              data-media-id="{{ media.id }}"
+              style="display: {% if current_variant.featured_media and current_variant.featured_media.id == media.id %}block{% elsif product.has_only_default_variant and forloop.first %}block{% else %}none{% endif %};"
+            >
+          {% endif %}
+        {% endfor %}
+      </div>
+      <div class="product__info">
+        <h1 class="product__title">{{ product.title | escape }}</h1>
+        <p class="product__price">{{ product.price | money }}</p>
+
+        {%- comment -%}
+          Знаходимо індекс опції "Color"
+        {%- endcomment -%}
+        {% assign color_option_index = null %}
+        {% for option in product.options_with_values %}
+          {% assign option_name_lower = option.name | downcase %}
+          {% if option_name_lower == 'color' or option_name_lower == 'colour' %}
+            {% assign color_option_index = forloop.index0 %}
+          {% endif %}
+        {% endfor %}
+
+        {% if color_option_index != null %}
+          <fieldset class="product__options">
+            <legend class="product__options-label">{{ product.options[color_option_index] }}</legend>
+            <div class="product__swatches">
+              {% assign seen = '' %}
+              {% for v in product.variants %}
+                {% assign color_value = v.options[color_option_index] %}
+                {% unless seen contains color_value %}
+                  {% assign seen = seen | append: color_value | append: '|' %}
+
+                  <label class="swatch" title="{{ color_value }}">
+                    <input
+                      type="radio"
+                      name="option-color"
+                      value="{{ color_value | escape }}"
+                      data-variant-id="{{ v.id }}"
+                      data-media-id="{% if v.featured_media %}{{ v.featured_media.id }}{% endif %}"
+                      {% if v.id == current_variant.id %}
+                        checked
+                      {% endif %}
+                      {% unless v.available %}
+                        disabled
+                      {% endunless %}
+                    >
+                    <span class="swatch__circle" style="--swatch-color: {{ color_value | downcase }}"></span>
+                    <span class="swatch__label">{{ color_value }}</span>
+                  </label>
+                {% endunless %}
+              {% endfor %}
+            </div>
+          </fieldset>
+        {% endif %}
+
+        <form action="{{ routes.cart_add_url }}" method="post" class="product__form">
+          <input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}">
+          <input type="hidden" name="return_to" value="">
+          <input type="number" name="quantity" min="1" value="1" class="product__quantity">
+          <div class="product__buttons">
+            <button type="submit" class="product__button btn" name="add">Add to cart</button>
+            <button type="submit" class="product__button btn btn--buy" name="buy">Buy now</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="product__details">
+      <h2>Description</h2>
+      <div class="product__description">{{ product.description }}</div>
+      <div class="product__vendor">Brand: {{ product.vendor }}</div>
+    </div>
+  </div>
+</section>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const images = document.querySelectorAll('.product__image');
+    const radios = document.querySelectorAll('input[name="option-color"]');
+    const form = document.querySelector('.product__form');
+    const addButton = document.querySelector('button[name="add"]');
+    const returnInput = document.querySelector('input[name="return_to"]');
+    const buyButton = document.querySelector('button[name="buy"]');
+    const variantInput = document.querySelector('input[name="id"]');
+    const titleEl = document.querySelector('.product__title');
+
+    //show the correct image
+    function showImageByMediaId(mediaId) {
+      console.log(mediaId);
+      images.forEach((img) => {
+        img.style.display = String(img.dataset.mediaId) === String(mediaId) ? 'block' : 'none';
+      });
+    }
+    //if select a color
+    radios.forEach((radio) => {
+      radio.addEventListener('change', (e) => {
+        const mediaId = e.target.dataset.mediaId;
+        const variantId = e.target.dataset.variantId;
+        const colorValue = e.target.value;
+
+        //refresh image
+        if (mediaId) showImageByMediaId(mediaId);
+
+        //refresh variantID for cart
+        if (variantInput) variantInput.value = variantId;
+
+        //refresh title(with color)
+        const baseTitle = '{{ product.title | escape }}';
+        titleEl.textContent = `${baseTitle} - ${colorValue}`;
+      });
+    });
+
+    //function submit
+    function submitForm(redirectToCart) {
+      returnInput.value = redirectToCart ? '/cart' : window.location.pathname;
+
+      if (typeof form.requestSubmit === 'function') {
+        form.requestSubmit();
+      } else {
+        form.submit();
+      }
+    }
+
+    //Add to cart
+    addButton.addEventListener('click', function (e) {
+      e.preventDefault();
+      submitForm(false);
+    });
+
+    //Buy now
+    buyButton.addEventListener('click', function (e) {
+      e.preventDefault();
+      submitForm(true);
+    });
+  });
+</script>
+
+{% stylesheet %}
+  .product__main-content {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .product__images {
+    display: block;
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+    height: auto;
+    background-color: #ccc;
+  }
+  .product__image {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center;
+    display: block;
+    aspect-ratio: 310/452;
+    background-color: #ccc;
+  }
+  .product__info > * {
+    margin-bottom: 40px;
+  }
+  .product__title {
+    font-size: 2.125rem;
+  }
+  .product__price {
+    font-size: 3rem;
+  }
+  .product__options-label {
+    padding-bottom: 8px;
+    font-size: 1.3rem;
+  }
+  .swatch__label {
+    margin-right: 15px;
+  }
+  .swatch {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .swatch:hover .swatch__circle {
+    transform: scale(1.1);
+  }
+
+  .swatch input:checked + .swatch__circle {
+    border-color: #000;
+    transform: scale(1.15);
+  }
+  .swatch input[type='radio'] {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .swatch__circle {
+    display: inline-block;
+    background-color: var(--swatch-color, #fff);
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border-width: 2px;
+    border-style: solid;
+    border-color: #ccc;
+    transition: transform 0.2s ease, border-color 0.2s ease;
+  }
+  .product__quantity {
+    width: 70px;
+    font-size: 1rem;
+    text-align: center;
+    padding: 6px 8px;
+  }
+  .product__buttons {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+  }
+
+  .product__button.btn {
+    flex: 1;
+    padding: 10px 20px;
+    background-color: #000;
+    color: #fff;
+    border: none;
+    cursor: pointer;
+    text-transform: uppercase;
+    font-weight: 500;
+    transition: background-color 0.3s ease;
+  }
+
+  .product__button.btn:hover {
+    background-color: #505050ff;
+  }
+
+  .product__button.btn--buy {
+    background-color: #f4dccbff;
+    color: #333;
+  }
+
+  .product__button.btn--buy:hover {
+    background-color: #d4ae95ff;
+  }
+  @media (min-width: 412px) {
+    .product__image {
+      width: 70%;
+      margin: 0 auto;
+    }
+  }
+  @media (min-width: 768px) {
+    .product__main-content {
+      flex-direction: row;
+      gap: 40px;
+    }
+    .product__images {
+      flex-basis: 50%;
+    }
+    .product__info {
+      flex-basis: 50%;
+    }
+    .product__image {
+      width: 100%;
+    }
+  }
+{% endstylesheet %}
+{% schema %}
+{
+  "name": "t:general.product",
+  "settings": [],
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  }
+}
+{% endschema %}

@@ -1,0 +1,62 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "collections-list",
+      "blocks": {
+        "collection_block_k9nkW7": {
+          "type": "collection_block",
+          "settings": {
+            "collection": "mobile-products"
+          }
+        },
+        "collection_block_zbqmid": {
+          "type": "collection_block",
+          "settings": {
+            "collection": "smart-watches"
+          }
+        },
+        "collection_block_Umt8xA": {
+          "type": "collection_block",
+          "settings": {
+            "collection": "tablets"
+          }
+        },
+        "collection_block_agWwNU": {
+          "type": "collection_block",
+          "settings": {
+            "collection": "accessories"
+          }
+        },
+        "collection_block_YMpheM": {
+          "type": "collection_block",
+          "settings": {
+            "collection": "e-books"
+          }
+        }
+      },
+      "block_order": [
+        "collection_block_k9nkW7",
+        "collection_block_zbqmid",
+        "collection_block_Umt8xA",
+        "collection_block_agWwNU",
+        "collection_block_YMpheM"
+      ],
+      "settings": {
+        "collections_list_caption": "Collections",
+        "columns_desktop": "4"
+      }
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

@@ -1,0 +1,80 @@
+<header>
+  <div class="header__container container container--medium">
+    <div class="header__content">
+      <h2 class="header__title">
+        {{ shop.name | link_to: routes.root_url }}
+      </h2>
+      <div class="header__menu">
+        {% for link in section.settings.menu.links %}
+          {{ link.title | link_to: link.url }}
+        {% endfor %}
+      </div>
+      <div class="header__icons icons-header">
+        {% if shop.customer_accounts_enabled %}
+          {{ 'icon-account.svg' | inline_asset_content | link_to: routes.account_url }}
+        {% endif %}
+        <a class="icons-header__cart cart-icon" href="{{ routes.cart_url }}">
+          {% if cart.item_count > 0 %}
+            <sup class="cart-icon__count">{{ cart.item_count }}</sup>
+          {% endif %}
+          {{ 'icon-cart.svg' | inline_asset_content }}
+        </a>
+      </div>
+    </div>
+  </div>
+</header>
+
+{% stylesheet %}
+  .header__content {
+    height: 5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  header a {
+    position: relative;
+    text-decoration: none;
+    color: var(--color-foreground);
+  }
+
+  header svg {
+    width: 2rem;
+    height: 2rem;
+  }
+  header .header__menu {
+    display: flex;
+    gap: 1rem;
+  }
+  .header__icons > * {
+    margin-right: 15px;
+  }
+  .cart-icon__count {
+    position: absolute;
+    left: 67%;
+    overflow: hidden;
+    min-width: 1.5625rem;
+    font-size: 1rem;
+    font-weight: 500;
+    border-radius: 50%;
+    padding: 2px;
+    border: 1px solid black;
+    color: black;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:general.header",
+  "settings": [
+    {
+      "type": "link_list",
+      "id": "menu",
+      "label": "t:labels.menu"
+    }
+  ]
+}
+{% endschema %}

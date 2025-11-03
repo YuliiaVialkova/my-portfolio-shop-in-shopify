@@ -1,0 +1,27 @@
+/** Theme styles below */
+body {
+    font-family: var(--font-primary--family);
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+}
+
+.shopify-section:not(.shopify-section-group-header-group):not(.shopify-section-group-footer-group) {
+    flex: 1;
+}
+
+.container {
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+.container--small {
+    max-width: var(--container-small);
+}
+
+.container--medium {
+    max-width: var(--container-medium);
+}
+
+.container--big {
+    max-width: var(--container-big);
+}
